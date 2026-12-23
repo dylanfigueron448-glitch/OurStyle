@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: ourstyle
+    runtime: node
+    plan: free
+    rootDir: api
+    buildCommand: npm install
+    startCommand: node src/server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: OURSTYLE_API_KEY
+        generateValue: true
+      - key: MODEL_API_URL
+        sync: false
+      - key: MODEL_API_KEY
+        sync: false
+      - key: MODEL_NAME
+        sync: false

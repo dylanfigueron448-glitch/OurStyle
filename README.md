@@ -23,6 +23,10 @@ Ejecuta `cd api && npm test` para las pruebas, y `npm start` para iniciar el ser
 
 La web estática se sirve desde el mismo origen que la API. Tras configurar `api/.env`, inicia el servidor con `cd api && npm start` y abre `http://localhost:3000`. Entra en configuración e introduce `OURSTYLE_API_KEY`; el navegador la conserva solo en `sessionStorage`. Para producción, publica web y API bajo el mismo origen usando HTTPS.
 
+### Publicar en Render
+
+La raíz del proyecto incluye `render.yaml` para crear un servicio web de Render que sirve la web y la API juntas. En Render, crea un **Blueprint** y conecta esta repo. Render generará `OURSTYLE_API_KEY` y pedirá `MODEL_API_URL`, `MODEL_API_KEY` y `MODEL_NAME`; introduce ahí los datos de tu proveedor, nunca en GitHub. Al terminar el despliegue, copia `OURSTYLE_API_KEY` desde el panel de variables de Render y pégala en la configuración de OurStyle. El servicio gratuito puede tardar en despertar después de estar inactivo.
+
 ## App iOS
 
 Abre `ios/OurStyle.xcodeproj` en Xcode y selecciona tu equipo de firma para el target `OurStyle`. En la app, introduce la URL base de la API (sin `/v1/chat`) y la clave `OURSTYLE_API_KEY`; la clave del dispositivo se guarda en el llavero.
