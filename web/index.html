@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#11111a">
+    <meta name="description" content="OurStyle, tu asistente de inteligencia artificial.">
+    <title>OurStyle — Asistente de IA</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="OurStyle, inicio">
+          <span class="brand-mark" aria-hidden="true">✦</span>
+          <span>
+            <strong>OurStyle</strong>
+            <small>Asistente de IA</small>
+          </span>
+        </a>
+        <div class="top-actions">
+          <span class="connection-state" id="connection-state">
+            <span class="state-dot"></span>
+            <span id="connection-label">Conecta tu API</span>
+          </span>
+          <button class="icon-button" id="settings-button" type="button" aria-label="Configuración" title="Configuración">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a1.8 1.8 0 0 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 0 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 0 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3h-.2a1.8 1.8 0 0 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 0 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 0 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 0 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 0 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="chat-layout">
+        <section class="conversation" aria-label="Conversación">
+          <div class="messages" id="messages" aria-live="polite">
+            <div class="welcome" id="welcome">
+              <div class="welcome-orb" aria-hidden="true"><span>✦</span></div>
+              <p class="eyebrow">TU ESPACIO PARA IDEAS</p>
+              <h1>¿Qué hacemos<br><span>hoy?</span></h1>
+              <p class="welcome-copy">Pregunta, explora una idea o empieza algo nuevo. Estoy aquí para ayudarte.</p>
+              <div class="suggestions" aria-label="Sugerencias">
+                <button class="suggestion" type="button" data-prompt="Ayúdame a escribir un mensaje claro y amable.">
+                  <span>✎</span> Ayúdame a escribir
+                </button>
+                <button class="suggestion" type="button" data-prompt="Explícame un tema complejo con palabras sencillas.">
+                  <span>◉</span> Explícame algo
+                </button>
+                <button class="suggestion" type="button" data-prompt="Dame ideas creativas para un proyecto personal.">
+                  <span>✧</span> Inspírame
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <form class="composer" id="chat-form">
+            <label class="sr-only" for="prompt">Escribe tu mensaje</label>
+            <textarea id="prompt" name="prompt" rows="1" maxlength="6000" placeholder="Escribe lo que tienes en mente…" required></textarea>
+            <div class="composer-bottom">
+              <span class="composer-hint">Enter para enviar · Shift + Enter para nueva línea</span>
+              <button class="send-button" id="send-button" type="submit" aria-label="Enviar mensaje">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+              </button>
+            </div>
+          </form>
+          <p class="disclaimer">OurStyle puede equivocarse. Comprueba la información importante.</p>
+        </section>
+      </main>
+
+      <footer class="footer">OURSTYLE <span>·</span> CRÉDITOS @DylanXIT</footer>
+    </div>
+
+    <dialog class="settings-dialog" id="settings-dialog">
+      <form class="settings-card" id="settings-form" method="dialog">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">CONFIGURACIÓN</p>
+            <h2>Conecta OurStyle</h2>
+          </div>
+          <button class="icon-button close-button" id="close-settings" type="button" aria-label="Cerrar">×</button>
+        </div>
+        <p class="settings-copy">Introduce la clave de acceso de tu servidor. Se guarda solo en esta sesión del navegador.</p>
+        <label for="api-key">Clave de API</label>
+        <input id="api-key" name="api-key" type="password" autocomplete="off" placeholder="Pega tu clave de acceso" required>
+        <p class="form-error" id="settings-error" role="alert"></p>
+        <button class="primary-button" type="submit">Guardar y conectar</button>
+        <p class="settings-note">No pegues aquí la clave del proveedor del modelo. Esa clave solo va en el servidor.</p>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
