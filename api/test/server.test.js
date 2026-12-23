@@ -40,12 +40,19 @@ test("web client is served by the API origin", async () => {
   assert.match(page.headers.get("content-type"), /text\/html/);
   assert.match(await page.text(), /OurStyle — Asistente de IA/);
   assert.equal(script.status, 200);
-  assert.match(await script.text(), /SESSION_KEY/);
+  assert.match(await script.text(), /\/v1\/chat/);
 });
 
-test("chat requires the server API key", async () => {
+test("chat works without a visitor API key", async () => {
   const baseUrl = await startServer({
-    env: { OURSTYLE_API_KEY: "test-key" },
+    env: {
+      MODEL_API_URL: "https://model.example/chat",
+      MODEL_API_KEY: "model-key",
+      MODEL_NAME: "test-model",
+    },
+    fetchImpl: async () => new Response(JSON.stringify({
+      choices: [{ message: { content: "¡Hola!" } }],
+    }), { status: 200 }),
   });
   const response = await fetch(`${baseUrl}/v1/chat`, {
     method: "POST",
@@ -53,14 +60,14 @@ test("chat requires the server API key", async () => {
     body: JSON.stringify({ message: "Hola" }),
   });
 
-  assert.equal(response.status, 401);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { reply: "¡Hola!" });
 });
 
 test("chat validates input and forwards the prompt to the model", async () => {
   let forwarded;
   const baseUrl = await startServer({
     env: {
-      OURSTYLE_API_KEY: "test-key",
       MODEL_API_URL: "https://model.example/chat",
       MODEL_API_KEY: "model-key",
       MODEL_NAME: "test-model",
@@ -75,10 +82,7 @@ test("chat validates input and forwards the prompt to the model", async () => {
 
   const response = await fetch(`${baseUrl}/v1/chat`, {
     method: "POST",
-    headers: {
-      authorization: "Bearer test-key",
-      "content-type": "application/json",
-    },
+    headers: { "content-type": "application/json" },
     body: JSON.stringify({
       message: "Hola",
       history: [{ role: "user", content: "Buenos días" }],
@@ -88,6 +92,7 @@ test("chat validates input and forwards the prompt to the model", async () => {
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { reply: "¡Hola!" });
   assert.equal(forwarded.model, "test-model");
+  assert.match(forwarded.messages[0].content, /OurStyle credit/);
   assert.equal(forwarded.messages.at(-1).content, "Hola");
 });
 
@@ -95,7 +100,6 @@ test("chat rejects invalid messages before calling the model", async () => {
   let called = false;
   const baseUrl = await startServer({
     env: {
-      OURSTYLE_API_KEY: "test-key",
       MODEL_API_URL: "https://model.example/chat",
       MODEL_API_KEY: "model-key",
       MODEL_NAME: "test-model",
@@ -108,13 +112,57 @@ test("chat rejects invalid messages before calling the model", async () => {
 
   const response = await fetch(`${baseUrl}/v1/chat`, {
     method: "POST",
-    headers: {
-      authorization: "Bearer test-key",
-      "content-type": "application/json",
-    },
+    headers: { "content-type": "application/json" },
     body: JSON.stringify({ message: " " }),
   });
 
   assert.equal(response.status, 400);
   assert.equal(called, false);
+});
+
+test("anonymous chat requests are rate limited", async () => {
+  const baseUrl = await startServer({
+    env: {
+      TRUST_PROXY: "true",
+      MODEL_API_URL: "https://model.example/chat",
+      MODEL_API_KEY: "model-key",
+      MODEL_NAME: "test-model",
+    },
+    fetchImpl: async () => new Response(JSON.stringify({
+      choices: [{ message: { content: "ok" } }],
+    }), { status: 200 }),
+  });
+  const responses = [];
+
+  for (let index = 0; index < 5; index += 1) {
+    responses.push(await fetch(`${baseUrl}/v1/chat`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-forwarded-for": "198.51.100.10",
+      },
+      body: JSON.stringify({ message: "Hola" }),
+    }));
+  }
+  const blockedResponse = await fetch(`${baseUrl}/v1/chat`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-forwarded-for": "198.51.100.10",
+    },
+    body: JSON.stringify({ message: "Hola" }),
+  });
+  const differentAddressResponse = await fetch(`${baseUrl}/v1/chat`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-forwarded-for": "198.51.100.11",
+    },
+    body: JSON.stringify({ message: "Hola" }),
+  });
+
+  assert.equal(responses.slice(0, 5).every((response) => response.status === 200), true);
+  assert.equal(blockedResponse.status, 429);
+  assert.ok(Number(blockedResponse.headers.get("retry-after")) > 0);
+  assert.equal(differentAddressResponse.status, 200);
 });

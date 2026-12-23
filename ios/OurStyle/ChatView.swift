@@ -2,7 +2,6 @@ import SwiftUI
 
 struct ChatView: View {
     @AppStorage("apiBaseURL") private var apiBaseURL = ""
-    @State private var apiKey = ""
     @State private var messages: [ChatMessage] = []
     @State private var prompt = ""
     @State private var isSending = false
@@ -75,7 +74,7 @@ struct ChatView: View {
                 }
             }
             .sheet(isPresented: $showingSettings) {
-                SettingsView(apiBaseURL: $apiBaseURL, apiKey: $apiKey)
+                SettingsView(apiBaseURL: $apiBaseURL)
             }
             .alert("No se pudo completar", isPresented: Binding(
                 get: { errorMessage != nil },
@@ -86,14 +85,7 @@ struct ChatView: View {
                 Text(errorMessage ?? "")
             }
             .task {
-                do {
-                    apiKey = try KeychainStore.loadAPIKey() ?? ""
-                } catch {
-                    errorMessage = "No se pudo leer la clave guardada."
-                }
-                if apiBaseURL.isEmpty || apiKey.isEmpty {
-                    showingSettings = true
-                }
+                if apiBaseURL.isEmpty { showingSettings = true }
             }
         }
     }
@@ -111,8 +103,7 @@ struct ChatView: View {
                 let reply = try await OurStyleClient.send(
                     message: text,
                     history: Array(messages.dropLast()),
-                    baseURL: apiBaseURL,
-                    apiKey: apiKey
+                    baseURL: apiBaseURL
                 )
                 messages.append(ChatMessage(role: .assistant, content: reply))
             } catch {
@@ -150,8 +141,6 @@ private struct MessageBubble: View {
 private struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Binding var apiBaseURL: String
-    @Binding var apiKey: String
-    @State private var saveError: String?
 
     var body: some View {
         NavigationStack {
@@ -161,12 +150,9 @@ private struct SettingsView: View {
                         .textInputAutocapitalization(.never)
                         .keyboardType(.URL)
                         .autocorrectionDisabled()
-                    SecureField("Clave de API", text: $apiKey)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
                 }
                 Section {
-                    Text("Usa HTTPS fuera de pruebas locales. La clave se guarda en el llavero del dispositivo.")
+                    Text("No necesitas una clave en la app. El servidor gestiona la conexión con el modelo.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -178,26 +164,9 @@ private struct SettingsView: View {
                     Button("Cerrar") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Guardar") { save() }
+                    Button("Guardar") { dismiss() }
                 }
             }
-            .alert("No se pudo guardar", isPresented: Binding(
-                get: { saveError != nil },
-                set: { if !$0 { saveError = nil } }
-            )) {
-                Button("Aceptar", role: .cancel) { saveError = nil }
-            } message: {
-                Text(saveError ?? "")
-            }
-        }
-    }
-
-    private func save() {
-        do {
-            try KeychainStore.saveAPIKey(apiKey.trimmingCharacters(in: .whitespacesAndNewlines))
-            dismiss()
-        } catch {
-            saveError = "No se pudo guardar la clave en el llavero."
         }
     }
 }

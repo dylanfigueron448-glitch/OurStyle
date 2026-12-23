@@ -22,8 +22,7 @@ enum OurStyleClient {
     static func send(
         message: String,
         history: [ChatMessage],
-        baseURL: String,
-        apiKey: String
+        baseURL: String
     ) async throws -> String {
         guard let base = URL(string: baseURL.trimmingCharacters(in: .whitespacesAndNewlines)),
               let scheme = base.scheme,
@@ -37,7 +36,6 @@ enum OurStyleClient {
         request.httpMethod = "POST"
         request.timeoutInterval = 55
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
 
         let apiHistory = history.suffix(20).map {
             APIMessage(role: $0.role.rawValue, content: $0.content)

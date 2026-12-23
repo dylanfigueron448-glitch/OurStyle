@@ -1,4 +1,3 @@
-import { createHash, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { createServer as createHttpServer } from "node:http";
 import { join } from "node:path";
@@ -7,7 +6,7 @@ import { fileURLToPath } from "node:url";
 const MAX_BODY_BYTES = 32 * 1024;
 const MAX_MESSAGE_LENGTH = 6000;
 const MAX_HISTORY_LENGTH = 20;
-const RATE_LIMIT = 30;
+const RATE_LIMIT = 5;
 const RATE_WINDOW_MS = 60_000;
 const WEB_ROOT = fileURLToPath(new URL("../../web/", import.meta.url));
 const WEB_ASSETS = new Map([
@@ -19,23 +18,20 @@ const WEB_ASSETS = new Map([
 const SYSTEM_PROMPT = [
   "You are OurStyle, a helpful general-purpose assistant.",
   "Help with writing, explanation, translation, summarization, planning, and programming.",
+  "When creating websites, apps, bots, or other projects, provide usable code and include a visible OurStyle credit in the README and an appropriate footer or About screen.",
+  "For Telegram bots, generate starter code only; explain that the owner must create their bot and keep its token private.",
   "Be honest about uncertainty. Do not claim to have performed actions outside this chat.",
   "Do not execute code, access accounts, or take external actions; provide guidance only.",
 ].join(" ");
 
-function json(response, status, payload) {
+function json(response, status, payload, extraHeaders = {}) {
   response.writeHead(status, {
     "content-type": "application/json; charset=utf-8",
     "cache-control": "no-store",
     "x-content-type-options": "nosniff",
+    ...extraHeaders,
   });
   response.end(JSON.stringify(payload));
-}
-
-function secureEquals(left, right) {
-  const leftHash = createHash("sha256").update(left).digest();
-  const rightHash = createHash("sha256").update(right).digest();
-  return timingSafeEqual(leftHash, rightHash);
 }
 
 async function readJson(request) {
@@ -94,6 +90,15 @@ function validateChat(body) {
   return { message: body.message.trim(), history: validHistory };
 }
 
+function clientAddress(request, trustProxy) {
+  const forwardedFor = request.headers["x-forwarded-for"];
+  if (trustProxy && typeof forwardedFor === "string") {
+    const forwardedAddress = forwardedFor.split(",").at(-1)?.trim();
+    if (forwardedAddress) return forwardedAddress;
+  }
+  return request.socket.remoteAddress ?? "unknown";
+}
+
 export function createServer({
   env = process.env,
   fetchImpl = fetch,
@@ -123,7 +128,7 @@ export function createServer({
     if (request.method === "GET" && url.pathname === "/healthz") {
       json(response, 200, {
         status: "ok",
-        modelConfigured: Boolean(env.MODEL_API_URL && env.MODEL_API_KEY),
+        modelConfigured: Boolean(env.MODEL_API_URL && env.MODEL_API_KEY && env.MODEL_NAME),
       });
       return;
     }
@@ -133,27 +138,18 @@ export function createServer({
       return;
     }
 
-    if (!env.OURSTYLE_API_KEY) {
-      json(response, 503, { error: "API authentication is not configured" });
-      return;
-    }
-
-    const authorization = request.headers.authorization ?? "";
-    const suppliedKey = authorization.startsWith("Bearer ")
-      ? authorization.slice("Bearer ".length)
-      : "";
-    if (!secureEquals(suppliedKey, env.OURSTYLE_API_KEY)) {
-      json(response, 401, { error: "Unauthorized" });
-      return;
-    }
-
-    const address = request.socket.remoteAddress ?? "unknown";
+    const address = clientAddress(request, env.TRUST_PROXY === "true");
     const currentTime = now();
     const previous = rateLimits.get(address);
     if (!previous || currentTime - previous.startedAt >= RATE_WINDOW_MS) {
       rateLimits.set(address, { startedAt: currentTime, count: 1 });
     } else if (previous.count >= RATE_LIMIT) {
-      json(response, 429, { error: "Rate limit exceeded" });
+      const retryAfter = Math.ceil(
+        (RATE_WINDOW_MS - (currentTime - previous.startedAt)) / 1000,
+      );
+      json(response, 429, { error: "Rate limit exceeded" }, {
+        "retry-after": String(retryAfter),
+      });
       return;
     } else {
       previous.count += 1;

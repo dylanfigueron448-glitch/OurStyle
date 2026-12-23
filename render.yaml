@@ -8,8 +8,8 @@ services:
     startCommand: node src/server.js
     healthCheckPath: /healthz
     envVars:
-      - key: OURSTYLE_API_KEY
-        generateValue: true
+      - key: TRUST_PROXY
+        value: "true"
       - key: MODEL_API_URL
         sync: false
       - key: MODEL_API_KEY

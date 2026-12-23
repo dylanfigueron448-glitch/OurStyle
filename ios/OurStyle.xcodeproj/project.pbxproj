@@ -7,7 +7,6 @@
 /* Begin PBXBuildFile section */
 		A10000000000000000000001 /* OurStyleApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000001 /* OurStyleApp.swift */; };
 		A10000000000000000000002 /* ChatMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000002 /* ChatMessage.swift */; };
-		A10000000000000000000003 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000003 /* KeychainStore.swift */; };
 		A10000000000000000000004 /* OurStyleClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000004 /* OurStyleClient.swift */; };
 		A10000000000000000000005 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000005 /* ChatView.swift */; };
 /* End PBXBuildFile section */
@@ -15,7 +14,6 @@
 /* Begin PBXFileReference section */
 		B10000000000000000000001 /* OurStyleApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OurStyleApp.swift; sourceTree = "<group>"; };
 		B10000000000000000000002 /* ChatMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatMessage.swift; sourceTree = "<group>"; };
-		B10000000000000000000003 /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
 		B10000000000000000000004 /* OurStyleClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OurStyleClient.swift; sourceTree = "<group>"; };
 		B10000000000000000000005 /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatView.swift; sourceTree = "<group>"; };
 		B10000000000000000000006 /* OurStyle.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OurStyle.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -44,7 +42,6 @@
 			children = (
 				B10000000000000000000001 /* OurStyleApp.swift */,
 				B10000000000000000000002 /* ChatMessage.swift */,
-				B10000000000000000000003 /* KeychainStore.swift */,
 				B10000000000000000000004 /* OurStyleClient.swift */,
 				B10000000000000000000005 /* ChatView.swift */,
 			);
@@ -120,7 +117,6 @@
 			files = (
 				A10000000000000000000001 /* OurStyleApp.swift in Sources */,
 				A10000000000000000000002 /* ChatMessage.swift in Sources */,
-				A10000000000000000000003 /* KeychainStore.swift in Sources */,
 				A10000000000000000000004 /* OurStyleClient.swift in Sources */,
 				A10000000000000000000005 /* ChatView.swift in Sources */,
 			);

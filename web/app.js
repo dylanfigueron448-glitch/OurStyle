@@ -3,23 +3,18 @@ const welcomeElement = document.querySelector("#welcome");
 const form = document.querySelector("#chat-form");
 const promptInput = document.querySelector("#prompt");
 const sendButton = document.querySelector("#send-button");
-const settingsButton = document.querySelector("#settings-button");
-const settingsDialog = document.querySelector("#settings-dialog");
-const settingsForm = document.querySelector("#settings-form");
-const apiKeyInput = document.querySelector("#api-key");
-const settingsError = document.querySelector("#settings-error");
+const statusButton = document.querySelector("#status-button");
 const connectionState = document.querySelector("#connection-state");
 const connectionLabel = document.querySelector("#connection-label");
 const toast = document.querySelector("#toast");
 
-const SESSION_KEY = "ourstyle-api-key";
 const history = [];
 let isSending = false;
 let toastTimer;
 
-function setConnected(connected) {
+function setConnection(connected, label) {
   connectionState.classList.toggle("connected", connected);
-  connectionLabel.textContent = connected ? "API conectada" : "Conecta tu API";
+  connectionLabel.textContent = label;
 }
 
 function showToast(message) {
@@ -65,12 +60,6 @@ function setBusy(busy) {
 }
 
 async function sendMessage(message) {
-  const apiKey = sessionStorage.getItem(SESSION_KEY);
-  if (!apiKey) {
-    settingsDialog.showModal();
-    settingsError.textContent = "Configura tu clave antes de enviar mensajes.";
-    return;
-  }
   if (isSending || !message.trim()) return;
 
   welcomeElement?.remove();
@@ -82,10 +71,7 @@ async function sendMessage(message) {
   try {
     const response = await fetch("/v1/chat", {
       method: "POST",
-      headers: {
-        "authorization": `Bearer ${apiKey}`,
-        "content-type": "application/json",
-      },
+      headers: { "content-type": "application/json" },
       body: JSON.stringify({
         message,
         history: history.slice(0, -1).slice(-20),
@@ -100,45 +86,33 @@ async function sendMessage(message) {
     }
     history.push({ role: "assistant", content: result.reply });
     addMessage("assistant", result.reply);
-    setConnected(true);
+    setConnection(true, "IA lista");
   } catch (error) {
     history.pop();
     showToast(error.message || "No se pudo conectar con la API.");
-    if (error.message.includes("Unauthorized")) {
-      sessionStorage.removeItem(SESSION_KEY);
-      setConnected(false);
-    }
+    refreshStatus();
   } finally {
     typing.remove();
     setBusy(false);
   }
 }
 
-settingsButton.addEventListener("click", () => {
-  apiKeyInput.value = sessionStorage.getItem(SESSION_KEY) || "";
-  settingsError.textContent = "";
-  settingsDialog.showModal();
-  apiKeyInput.focus();
-});
-
-document.querySelector("#close-settings").addEventListener("click", () => settingsDialog.close());
-
-settingsDialog.addEventListener("click", (event) => {
-  if (event.target === settingsDialog) settingsDialog.close();
-});
-
-settingsForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const key = apiKeyInput.value.trim();
-  if (!key) {
-    settingsError.textContent = "La clave no puede estar vacía.";
-    return;
+async function refreshStatus() {
+  setConnection(false, "Comprobando API…");
+  try {
+    const response = await fetch("/healthz", { cache: "no-store" });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "API no disponible");
+    setConnection(
+      result.modelConfigured,
+      result.modelConfigured ? "IA lista" : "Modelo sin configurar",
+    );
+  } catch {
+    setConnection(false, "API no disponible");
   }
-  sessionStorage.setItem(SESSION_KEY, key);
-  settingsDialog.close();
-  setConnected(false);
-  showToast("Clave guardada en esta sesión.");
-});
+}
+
+statusButton.addEventListener("click", refreshStatus);
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -168,4 +142,4 @@ document.querySelectorAll(".suggestion").forEach((button) => {
   });
 });
 
-if (sessionStorage.getItem(SESSION_KEY)) setConnected(true);
+refreshStatus();

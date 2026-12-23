@@ -22,10 +22,10 @@
         <div class="top-actions">
           <span class="connection-state" id="connection-state">
             <span class="state-dot"></span>
-            <span id="connection-label">Conecta tu API</span>
+            <span id="connection-label">Comprobando API…</span>
           </span>
-          <button class="icon-button" id="settings-button" type="button" aria-label="Configuración" title="Configuración">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a1.8 1.8 0 0 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 0 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 0 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3h-.2a1.8 1.8 0 0 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 0 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 0 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 0 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 0 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z"/></svg>
+          <button class="icon-button" id="status-button" type="button" aria-label="Comprobar conexión" title="Comprobar conexión">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4.9 9A7.5 7.5 0 0 1 18 6l2 6"/><path d="M4 17v-5h5"/><path d="M19.1 15A7.5 7.5 0 0 1 6 18l-2-6"/></svg>
           </button>
         </div>
       </header>
@@ -68,24 +68,6 @@
 
       <footer class="footer">OURSTYLE <span>·</span> CRÉDITOS @DylanXIT</footer>
     </div>
-
-    <dialog class="settings-dialog" id="settings-dialog">
-      <form class="settings-card" id="settings-form" method="dialog">
-        <div class="dialog-heading">
-          <div>
-            <p class="eyebrow">CONFIGURACIÓN</p>
-            <h2>Conecta OurStyle</h2>
-          </div>
-          <button class="icon-button close-button" id="close-settings" type="button" aria-label="Cerrar">×</button>
-        </div>
-        <p class="settings-copy">Introduce la clave de acceso de tu servidor. Se guarda solo en esta sesión del navegador.</p>
-        <label for="api-key">Clave de API</label>
-        <input id="api-key" name="api-key" type="password" autocomplete="off" placeholder="Pega tu clave de acceso" required>
-        <p class="form-error" id="settings-error" role="alert"></p>
-        <button class="primary-button" type="submit">Guardar y conectar</button>
-        <p class="settings-note">No pegues aquí la clave del proveedor del modelo. Esa clave solo va en el servidor.</p>
-      </form>
-    </dialog>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </body>
